@@ -13,6 +13,7 @@ from rich.table import Table
 from rich import box
 
 from .project import Project
+from . import securitycheck
 
 # get back console instance for rendering, we want to use the same console
 # for all rendering to ensure consistent output and proper handling of colors
@@ -250,3 +251,6 @@ def run(args: Namespace) -> None:
         console.print("[yellow]No valid task configurations found.[/yellow]")
 
     __render_tasks(tasks)
+
+    specs = {"project": project, "regions": regions, "tasks": tasks}
+    securitycheck.run(specs, console)
