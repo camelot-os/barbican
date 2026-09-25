@@ -115,6 +115,10 @@ class Project:
         return self._toml["name"]
 
     @property
+    def dts_path(self) -> Path:
+        return self._dts
+
+    @property
     def _config_targets(self) -> list[NinjaBuild]:
         path_target = NinjaBuild(
             outputs=[self.path.config_full_path, self.path.save_full_path],
