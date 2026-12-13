@@ -34,9 +34,15 @@ def run_gen_task_metadata_bin(input: Path, output: Path, path: ProjectPath) -> N
     elf = AppElf(str(input.resolve()), None)
     task_metadata = elf.get_package_metadata("task")
 
+    # TODO: Validate pakage-metadata json w/ schema
+    # see:
+    #   https://github.com/camelot-os/sentry-kernel/issues/156
+    #   https://github.com/camelot-os/barbican/issues/59
+
     task_metadata["version"] = 1
 
-    # XXX: fix task.kconfig
+    # For compatibility, magic_value has been renamed magic
+    # To be removed in future version.
     if "magic_value" in task_metadata.keys():
         task_metadata["magic"] = task_metadata["magic_value"]
         task_metadata.pop("magic_value")
