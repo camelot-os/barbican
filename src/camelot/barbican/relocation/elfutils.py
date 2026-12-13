@@ -8,7 +8,7 @@ import json
 import codecs
 
 import typing
-from typing import ClassVar
+from typing import ClassVar, cast
 
 from ..logger import logger
 from ..console import console
@@ -20,11 +20,13 @@ class Elf:
     def __init__(self, elf: str, out: typing.Optional[str]) -> None:
         self._name: str = os.path.basename(elf)
         logger.info(f"Parsing {self.name} from {elf}")
-        self._elf = typing.cast(lief.ELF.Binary, lief.parse(elf))
+        self._elf = cast(lief.ELF.Binary, lief.parse(elf))
         self._output_path = out
         if self._elf.has_section(section_name=".note.package"):
             logger.debug("package metadata section found")
-            raw_data = self._elf.get_section(".note.package").content[Elf.SECTION_HEADER_SIZE :]
+            raw_data = cast(lief.Section, self._elf.get_section(".note.package")).content[
+                Elf.SECTION_HEADER_SIZE :
+            ]
             self._package_metadata = json.loads(
                 codecs.decode(bytes(raw_data), "utf-8").strip("\x00")
             )
@@ -50,7 +52,7 @@ class Elf:
         if not self._elf.has_section(section_name=section_name):
             raise ValueError
 
-        section = self._elf.get_section(section_name)
+        section = cast(lief.Section, self._elf.get_section(section_name))
         vma = section.virtual_address
         size = section.size
         return (vma, size)
@@ -58,7 +60,7 @@ class Elf:
     def get_symbol_address(self, symbol_name: str) -> int:
         if not self._elf.has_symbol(symbol_name):
             raise ValueError
-        return self._elf.get_symbol(symbol_name).value
+        return cast(lief.Symbol, self._elf.get_symbol(symbol_name)).value
 
     def get_symbol_offset_from_section(self, symbol_name: str, from_section_name: str) -> int:
         section_vma, _ = self.get_section_info(from_section_name)
@@ -98,7 +100,7 @@ class SentryElf(Elf):
         super().__init__(elf, out)
 
     def patch_task_list(self, task_meta_table: bytearray) -> None:
-        tbl = self._elf.get_section(".task_list")
+        tbl = cast(lief.Section, self._elf.get_section(".task_list"))
         task_meta_table.extend(bytes([0] * (tbl.size - len(task_meta_table))))
         assert len(task_meta_table) == tbl.size
         tbl.content = memoryview(task_meta_table)

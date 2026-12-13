@@ -34,14 +34,14 @@ class SchemaTocDirective(SphinxDirective):
     The directive discovers schema URIs from the configured registry module
     and emits a definition list with cross-reference links.
 
-    Usage::
+    Notes
+    -----
+    The directive can be used as follows:
 
         .. schematoc::
 
-    Options
-    -------
-    :exclude: str
-        Comma-separated list of URNs to exclude from the listing.
+        :exclude: str, Comma-separated list of URNs to exclude from the listing.
+
     """
 
     has_content = False
