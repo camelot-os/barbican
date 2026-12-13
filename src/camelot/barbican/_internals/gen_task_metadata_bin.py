@@ -53,8 +53,14 @@ def run_gen_task_metadata_bin(input: Path, output: Path, path: ProjectPath) -> N
     for entry in ["heap_size", "stack_size", "label", "magic"]:
         task_metadata[entry] = int(task_metadata[entry], base=16)
 
-    for entry in ["priority", "quantum", "domain"]:
+    for entry in ["priority", "quantum"]:
         task_metadata[entry] = int(task_metadata[entry], base=10)
+
+    # TODO:
+    #   this is a quickfix
+    # see:
+    #   https://github.com/camelot-os/barbican/issues/59
+    task_metadata["domain"] = int(task_metadata.get("domain", "0"), base=10)
 
     task_metadata["s_text"], text_size = elf.get_section_info(".text")
     _, ARM_size = elf.get_section_info(".ARM")
